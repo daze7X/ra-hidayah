@@ -90,11 +90,16 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
 
         {/* Hero Image */}
         {post.mainImage && post.mainImage.asset && (
-          <div className="relative w-full rounded-[32px] overflow-hidden shadow-lg mb-12 border-4 border-white bg-gray-50 flex items-center justify-center">
+          <div className="relative w-full rounded-[32px] overflow-hidden shadow-lg mb-12 border-4 border-white bg-gray-900/5 flex items-center justify-center min-h-[280px] max-h-[620px] p-2 sm:p-4">
+            {/* Blurred ambient background */}
+            <div 
+              className="absolute inset-0 bg-cover bg-center blur-2xl opacity-25 scale-110 pointer-events-none" 
+              style={{ backgroundImage: `url(${urlFor(post.mainImage).width(300).blur(50).url()})` }}
+            />
             <img
               src={urlFor(post.mainImage).width(1400).quality(95).format('webp').url()}
               alt={post.title}
-              className="w-full h-auto object-contain rounded-[28px]"
+              className="relative z-10 max-h-[580px] w-auto h-auto object-contain rounded-[24px] shadow-sm"
             />
           </div>
         )}
