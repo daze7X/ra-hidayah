@@ -68,6 +68,30 @@ export const postType = defineType({
       description: 'Masukkan link postingan atau video Reels Instagram jika ada dokumentasi di Instagram.',
       type: 'url',
     }),
+    defineField({
+      name: 'galleryImages',
+      title: 'Galeri Foto Dokumentasi Kegiatan (Opsional)',
+      description: 'Tambahkan foto-foto kegiatan untuk ditampilkan sebagai carousel/galeri dokumentasi di halaman detail berita.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({
+              name: 'caption',
+              type: 'string',
+              title: 'Keterangan Foto (Caption)',
+            }),
+            defineField({
+              name: 'alt',
+              type: 'string',
+              title: 'Teks Alternatif (Alt)',
+            }),
+          ],
+        }),
+      ],
+    }),
   ],
   preview: {
     select: {

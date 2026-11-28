@@ -3,6 +3,7 @@ import { urlFor } from "../../../../sanity/lib/image";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import NewsGalleryCarousel from "../../../../components/NewsGalleryCarousel";
 
 export const revalidate = 0; // Disable caching for real-time preview
 
@@ -16,6 +17,12 @@ async function getPost(slug: string) {
       youtubeUrl,
       tiktokUrl,
       instagramUrl,
+      galleryImages[] {
+        _key,
+        asset,
+        caption,
+        alt
+      },
       "authorName": author->name
     }`;
     
@@ -135,6 +142,11 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
             <p className="text-center text-gray-500 italic">Konten berita kosong.</p>
           )}
         </div>
+
+        {/* Documentation Photo Gallery Carousel */}
+        {post.galleryImages && post.galleryImages.length > 0 && (
+          <NewsGalleryCarousel images={post.galleryImages} postTitle={post.title} />
+        )}
 
         {/* Social Media Video Callout */}
         {(post.youtubeUrl || post.tiktokUrl || post.instagramUrl) && (
