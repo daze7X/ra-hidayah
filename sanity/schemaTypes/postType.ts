@@ -69,6 +69,12 @@ export const postType = defineType({
       type: 'url',
     }),
     defineField({
+      name: 'facebookUrl',
+      title: 'Tautan Video / Postingan Facebook (Opsional)',
+      description: 'Masukkan link video atau postingan Facebook jika ada dokumentasi di Facebook.',
+      type: 'url',
+    }),
+    defineField({
       name: 'galleryImages',
       title: 'Galeri Foto Dokumentasi Kegiatan (Opsional)',
       description: 'Tambahkan foto-foto kegiatan untuk ditampilkan sebagai carousel/galeri dokumentasi di halaman detail berita.',
