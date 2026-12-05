@@ -498,6 +498,9 @@ export default async function Home() {
 
   return (
     <>
+      {isSpmbActive && spmbSettings?.showPopup && spmbPosterUrl && (
+        <link rel="preload" as="image" href={spmbPosterUrl} />
+      )}
       <SpmbPopup
         enabled={Boolean(isSpmbActive && spmbSettings?.showPopup && spmbPosterUrl)}
         posterUrl={spmbPosterUrl}

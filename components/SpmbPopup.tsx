@@ -34,10 +34,7 @@ export default function SpmbPopup({
     try {
       const dismissed = sessionStorage.getItem('paud_hidayah_spmb_popup_closed');
       if (!dismissed) {
-        const timer = setTimeout(() => {
-          setIsVisible(true);
-        }, 500);
-        return () => clearTimeout(timer);
+        setIsVisible(true);
       }
     } catch {
       setIsVisible(true);
@@ -105,6 +102,9 @@ export default function SpmbPopup({
             <img
               src={posterUrl}
               alt={posterAlt || 'Poster Penerimaan Murid Baru PAUD Hidayah'}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="block w-auto max-w-full max-h-[80vh] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01]"
             />
           </a>
