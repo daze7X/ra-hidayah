@@ -25,6 +25,9 @@ export default function BackToTopButton() {
       top: 0,
       behavior: "smooth",
     });
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   };
 
   return (

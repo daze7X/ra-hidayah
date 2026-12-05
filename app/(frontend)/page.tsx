@@ -1147,7 +1147,7 @@ export default async function Home() {
   </svg>
 </div>
 {/* SECTION 8: BANNER PENUTUP CTA PPDB & KONSULTASI (Slide 8) */}
-<section className="w-full py-12 md:py-20 bg-[#FCD116]" id="daftar-ppdb">
+<section className="w-full py-12 md:py-20 bg-[#FCD116] scroll-mt-20" id="daftar-ppdb">
 <div className="max-w-[1200px] mx-auto px-6">
 <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-r from-primary via-primary-container to-tertiary p-7 sm:p-12 lg:p-14 text-on-primary shadow-xl">
 {/* Subtle Pattern Overlay */}

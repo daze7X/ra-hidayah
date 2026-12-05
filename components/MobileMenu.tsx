@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
+import SmoothHashLink from './SmoothHashLink';
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -146,25 +147,25 @@ export default function MobileMenu() {
               >
                 Galeri
               </Link>
-              <Link 
+              <SmoothHashLink 
                 href="#kontak" 
                 onClick={closeMenu}
                 className="px-4 py-3 text-[16px] font-semibold rounded-xl mb-1 text-gray-700 hover:bg-gray-50"
               >
                 Kontak
-              </Link>
+              </SmoothHashLink>
             </nav>
 
             {/* Mobile Footer / CTA */}
             <div className="mt-auto p-6 bg-gray-50 border-t border-gray-100">
-              <Link 
+              <SmoothHashLink 
                 href="/#daftar-ppdb" 
                 onClick={closeMenu}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-[#FCD116] text-[#1b1c1a] font-bold text-[16px] shadow-sm hover:brightness-105 transition-all"
               >
                 <span className="material-symbols-outlined text-[20px]">how_to_reg</span>
                 Daftar Sekarang
-              </Link>
+              </SmoothHashLink>
             </div>
           </div>
         </div>,
