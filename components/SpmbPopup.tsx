@@ -73,55 +73,54 @@ export default function SpmbPopup({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fadeIn"
+      className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-label="Informasi Penerimaan Murid Baru PAUD Hidayah"
     >
       <div
-        className="relative w-fit max-w-[94vw] sm:max-w-[520px] bg-white rounded-2xl shadow-2xl border border-white/50 p-1.5 flex flex-col max-h-[94vh]"
+        className="relative w-fit max-w-[92vw] sm:max-w-[520px] flex flex-col items-center gap-3 max-h-[94vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Floating Close Button (X) */}
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label="Tutup pengumuman"
-          className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white shadow-lg backdrop-blur-sm flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        {/* Borderless Clickable Poster with Floating Close Button */}
+        <div className="relative rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Tutup pengumuman"
+            className="absolute top-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white shadow-lg backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
 
-        {/* Clickable Poster (Full Space) */}
-        <a
-          href={targetHref}
-          target={isExternal ? '_blank' : undefined}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          onClick={isExternal ? undefined : handleClose}
-          className="group relative block rounded-xl overflow-hidden bg-[#FDFCF8] cursor-pointer"
-          title="Klik untuk membuka formulir pendaftaran"
-        >
-          <img
-            src={posterUrl}
-            alt={posterAlt || 'Poster Penerimaan Murid Baru PAUD Hidayah'}
-            className="block w-auto max-w-full max-h-[80vh] h-auto object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.01]"
-          />
-        </a>
-
-        {/* Simple Single CTA Button */}
-        <div className="pt-1.5 shrink-0">
           <a
             href={targetHref}
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noopener noreferrer' : undefined}
             onClick={isExternal ? undefined : handleClose}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#188B48] hover:bg-[#136f3a] text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all"
+            className="group block cursor-pointer"
+            title="Klik untuk membuka formulir pendaftaran"
           >
-            <span>{ctaLabel || 'Daftar Online Sekarang'}</span>
-            {isExternal && <span className="material-symbols-outlined text-[16px]">open_in_new</span>}
+            <img
+              src={posterUrl}
+              alt={posterAlt || 'Poster Penerimaan Murid Baru PAUD Hidayah'}
+              className="block w-auto max-w-full max-h-[80vh] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+            />
           </a>
         </div>
+
+        {/* Floating Simple Pill CTA */}
+        <a
+          href={targetHref}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          onClick={isExternal ? undefined : handleClose}
+          className="w-full max-w-[320px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#FCD116] hover:brightness-105 text-[#1b1c1a] font-bold text-sm shadow-xl active:scale-[0.98] transition-all shrink-0"
+        >
+          <span>{ctaLabel || 'Daftar Online Sekarang'}</span>
+          {isExternal && <span className="material-symbols-outlined text-[16px]">open_in_new</span>}
+        </a>
       </div>
     </div>,
     document.body
