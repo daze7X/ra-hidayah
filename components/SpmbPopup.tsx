@@ -34,10 +34,16 @@ export default function SpmbPopup({
     try {
       const dismissed = sessionStorage.getItem('paud_hidayah_spmb_popup_closed');
       if (!dismissed) {
-        setIsVisible(true);
+        const timer = setTimeout(() => {
+          setIsVisible(true);
+        }, 250);
+        return () => clearTimeout(timer);
       }
     } catch {
-      setIsVisible(true);
+      const timer = setTimeout(() => {
+        setIsVisible(true);
+      }, 250);
+      return () => clearTimeout(timer);
     }
   }, [enabled, posterUrl]);
 
