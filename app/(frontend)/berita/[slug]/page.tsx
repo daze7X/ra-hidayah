@@ -18,6 +18,8 @@ async function getPost(slug: string) {
       tiktokUrl,
       instagramUrl,
       facebookUrl,
+      registrationUrl,
+      registrationLabel,
       galleryImages[] {
         _key,
         asset,
@@ -104,11 +106,27 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
               className="absolute inset-0 bg-cover bg-center blur-2xl opacity-25 scale-110 pointer-events-none" 
               style={{ backgroundImage: `url(${urlFor(post.mainImage).width(300).blur(50).url()})` }}
             />
-            <img
-              src={urlFor(post.mainImage).width(1400).quality(95).format('webp').url()}
-              alt={post.title}
-              className="relative z-10 max-h-[580px] w-auto h-auto object-contain rounded-[24px] shadow-sm"
-            />
+            {post.registrationUrl ? (
+              <a
+                href={post.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative z-10 group block"
+                title="Klik poster untuk membuka formulir pendaftaran"
+              >
+                <img
+                  src={urlFor(post.mainImage).width(1400).quality(95).format('webp').url()}
+                  alt={post.title}
+                  className="max-h-[580px] w-auto h-auto object-contain rounded-[24px] shadow-sm transition-transform duration-300 group-hover:scale-[1.01]"
+                />
+              </a>
+            ) : (
+              <img
+                src={urlFor(post.mainImage).width(1400).quality(95).format('webp').url()}
+                alt={post.title}
+                className="relative z-10 max-h-[580px] w-auto h-auto object-contain rounded-[24px] shadow-sm"
+              />
+            )}
           </div>
         )}
 
@@ -143,6 +161,31 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
             <p className="text-center text-gray-500 italic">Konten berita kosong.</p>
           )}
         </div>
+
+        {/* Registration CTA Callout (for SPMB / PPDB announcements) */}
+        {post.registrationUrl && (
+          <div className="mt-8 bg-gradient-to-r from-[#188B48] to-[#126b37] rounded-[28px] p-6 sm:p-8 shadow-md text-white flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4 text-center md:text-left flex-col md:flex-row flex-1">
+              <div className="w-12 h-12 rounded-2xl bg-[#FCD116]/20 text-[#FCD116] flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[28px]">how_to_reg</span>
+              </div>
+              <div>
+                <h4 className="font-bold text-white text-base sm:text-lg">Pendaftaran Murid Baru Online</h4>
+                <p className="text-white/85 text-xs sm:text-sm mt-0.5">Klik tombol di samping untuk langsung mengisi formulir pendaftaran resmi PAUD Hidayah.</p>
+              </div>
+            </div>
+            <a
+              href={post.registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#FCD116] text-[#1b1c1a] text-sm font-bold shadow-lg hover:brightness-105 hover:scale-[1.02] transition-all shrink-0"
+            >
+              <span className="material-symbols-outlined text-[20px]">edit_document</span>
+              <span>{post.registrationLabel || "Daftar Online Sekarang"}</span>
+              <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+            </a>
+          </div>
+        )}
 
         {/* Documentation Photo Gallery Carousel */}
         {post.galleryImages && post.galleryImages.length > 0 && (

@@ -18,6 +18,7 @@ import {testimonialType} from './testimonialType'
 import {institutionProfileType} from './institutionProfileType'
 import {orgPageSettingsType} from './orgPageSettingsType'
 import {homeNewsSettingsType} from './homeNewsSettingsType'
+import {spmbSettingsType} from './spmbSettingsType'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -33,6 +34,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     institutionProfileType,
     principalWelcomeType,
     siteSettingsType,
+    spmbSettingsType,
     homeNewsSettingsType,
     fasilitasType,
     featuredProgramType,

@@ -2,23 +2,72 @@ import { client } from "../../sanity/lib/client";
 import { urlFor } from "../../sanity/lib/image";
 import Link from "next/link";
 import Image from "next/image";
+import SpmbPopup from "../../components/SpmbPopup";
 
 export const revalidate = 0;
 
 export default async function Home() {
-  const siteSettings = await client.fetch(
-    `*[_type == "siteSettings"][0]{
-      phone,
-      address,
-      openHours,
-      accreditation,
-      heroImage,
-      newsSectionBadge,
-      newsSectionTitle
-    }`,
-    {},
-    { next: { revalidate: 0 } }
-  );
+  const [siteSettings, spmbSettings] = await Promise.all([
+    client.fetch(
+      `*[_type == "siteSettings"][0]{
+        phone,
+        address,
+        openHours,
+        accreditation,
+        heroImage,
+        newsSectionBadge,
+        newsSectionTitle
+      }`,
+      {},
+      { next: { revalidate: 0 } }
+    ),
+    client.fetch(
+      `*[_type == "spmbSettings"][0]{
+        isOpen,
+        showPopup,
+        academicYear,
+        waveLabel,
+        periodText,
+        autoSchedule,
+        startDate,
+        endDate,
+        posterImage,
+        registrationUrl,
+        ctaLabel,
+        headline,
+        description
+      }`,
+      {},
+      { next: { revalidate: 0 } }
+    ),
+  ]);
+
+  // Evaluate whether SPMB period is currently active
+  const todayWib = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  let isSpmbActive = Boolean(spmbSettings?.isOpen);
+  if (isSpmbActive && spmbSettings?.autoSchedule) {
+    if (spmbSettings.startDate && todayWib < spmbSettings.startDate) {
+      isSpmbActive = false;
+    }
+    if (spmbSettings.endDate && todayWib > spmbSettings.endDate) {
+      isSpmbActive = false;
+    }
+  }
+
+  const spmbPosterUrl =
+    isSpmbActive && spmbSettings?.posterImage?.asset
+      ? urlFor(spmbSettings.posterImage).width(900).quality(92).format("webp").url()
+      : null;
+  const spmbRegistrationUrl =
+    isSpmbActive && spmbSettings?.registrationUrl?.trim()
+      ? spmbSettings.registrationUrl.trim()
+      : null;
   // (newsBadge and newsTitle will be determined below after homeNewsSettings fetch)
   const heroBackground = siteSettings?.heroImage
     ? urlFor(siteSettings.heroImage).width(1920).height(1080).format('webp').url()
@@ -449,6 +498,16 @@ export default async function Home() {
 
   return (
     <>
+      <SpmbPopup
+        enabled={Boolean(isSpmbActive && spmbSettings?.showPopup && spmbPosterUrl)}
+        posterUrl={spmbPosterUrl}
+        posterAlt={spmbSettings?.posterImage?.alt || `Poster SPMB PAUD Hidayah ${spmbSettings?.waveLabel || ''}`}
+        registrationUrl={spmbRegistrationUrl}
+        waveLabel={spmbSettings?.waveLabel}
+        academicYear={spmbSettings?.academicYear}
+        periodText={spmbSettings?.periodText}
+        ctaLabel={spmbSettings?.ctaLabel}
+      />
       <main className="w-full bg-surface min-h-[calc(100vh-28rem)]"><div className="flex flex-col w-full">
 {/* SECTION 1: HERO SECTION */}
 <section className="relative w-full min-h-[90vh] flex items-center justify-center overflow-hidden">
@@ -1087,59 +1146,153 @@ export default async function Home() {
 {/* SECTION 8: BANNER PENUTUP CTA PPDB & KONSULTASI (Slide 8) */}
 <section className="w-full py-12 md:py-20 bg-[#FCD116]" id="daftar-ppdb">
 <div className="max-w-[1200px] mx-auto px-6">
-<div className="relative overflow-hidden rounded-[36px] bg-gradient-to-r from-primary via-primary-container to-tertiary p-8 sm:p-14 text-on-primary shadow-xl">
+<div className="relative overflow-hidden rounded-[36px] bg-gradient-to-r from-primary via-primary-container to-tertiary p-7 sm:p-12 lg:p-14 text-on-primary shadow-xl">
 {/* Subtle Pattern Overlay */}
 <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
-<div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 <div className="lg:col-span-7 flex flex-col items-start space-y-4">
-<h2 className="font-headline-lg text-headline-lg lg:text-[40px] lg:leading-[48px] font-bold text-on-primary">
-  Awal Ceria, Langkah Bermakna Bersama PAUD Hidayah
-</h2>
-<p className="font-body-lg text-body-lg text-surface-container max-w-2xl leading-relaxed">
-  Mari menjadi bagian dari keluarga besar PAUD Hidayah. Bersama Ayah dan Bunda, kami menumbuhkan akhlak mulia, mengembangkan potensi, serta membangun kemandirian ananda sejak usia dini.
-</p>
-<div className="pt-2 flex flex-wrap items-center gap-4">
-<a className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold shadow-lg hover:brightness-105 active:scale-95 transition-all" href={`https://wa.me/${phone}?text=${encodeURIComponent("Assalamu’alaikum Admin PAUD Hidayah, saya berminat mendaftarkan putra/putri saya di PAUD Hidayah. Boleh dibantu informasi syarat pendaftaran dan formulir PPDB saat ini? Terima kasih.")}`} target="_blank">
-<span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>chat</span>
-<span>Konsultasi Pendaftaran</span>
-</a>
-<a className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#FCD116]/15 backdrop-blur-md text-on-primary font-label-lg text-label-lg font-semibold hover:bg-[#FCD116]/25 transition-all" href={`https://wa.me/${phone}?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20PAUD%20Hidayah.%20Boleh%20minta%20dikirimkan%20file%20Brosur%20dan%20Rincian%20Biaya%20terbaru%20TA%202026/2027%3F`} target="_blank">
-<span className="material-symbols-outlined text-[20px]">download</span>
-<span>Brosur &amp; Rincian Biaya</span>
-</a>
-</div>
-</div>
-<div className="lg:col-span-5 bg-gradient-to-br from-[#1fa555] to-[#14753c] shadow-inner border border-white/20 rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-4">
-  <div>
-    <h4 className="font-headline-sm text-headline-sm text-on-primary flex items-center gap-2 mb-2.5">
-      <span className="material-symbols-outlined text-secondary-fixed">pin_drop</span>
-      <span>Kunjungi Sekolah Kami</span>
-    </h4>
-    <p className="font-body-sm text-body-sm text-inverse-on-surface leading-relaxed">
-      Ayah &amp; Bunda dipersilakan berkunjung untuk mengenal lingkungan belajar, fasilitas, serta kegiatan anak secara langsung. Silakan menghubungi sekolah untuk mengatur jadwal kunjungan.
-    </p>
+  {isSpmbActive && (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FCD116] text-[#1b1c1a] text-xs font-extrabold uppercase tracking-wider shadow-sm">
+        <span className="material-symbols-outlined text-[15px]">campaign</span>
+        <span>
+          SPMB {spmbSettings?.waveLabel || "Gelombang I"}
+          {spmbSettings?.academicYear ? ` • TA ${spmbSettings.academicYear}` : ""}
+        </span>
+      </span>
+      {spmbSettings?.periodText && (
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-xs font-semibold border border-white/25">
+          <span className="material-symbols-outlined text-[15px] text-[#FCD116]">calendar_month</span>
+          <span>{spmbSettings.periodText}</span>
+        </span>
+      )}
+    </div>
+  )}
+  <h2 className="font-headline-lg text-headline-lg lg:text-[38px] lg:leading-[46px] font-bold text-on-primary">
+    {(isSpmbActive && spmbSettings?.headline) || "Awal Ceria, Langkah Bermakna Bersama PAUD Hidayah"}
+  </h2>
+  <p className="font-body-lg text-body-lg text-surface-container max-w-2xl leading-relaxed">
+    {(isSpmbActive && spmbSettings?.description) || "Mari menjadi bagian dari keluarga besar PAUD Hidayah. Bersama Ayah dan Bunda, kami menumbuhkan akhlak mulia, mengembangkan potensi, serta membangun kemandirian ananda sejak usia dini."}
+  </p>
+  <div className="pt-2 flex flex-wrap items-center gap-3.5">
+    {spmbRegistrationUrl ? (
+      <>
+        <a
+          className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold shadow-lg hover:brightness-105 active:scale-95 transition-all"
+          href={spmbRegistrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span className="material-symbols-outlined text-[20px]">how_to_reg</span>
+          <span>{spmbSettings?.ctaLabel || "Daftar Online Sekarang"}</span>
+          <span className="material-symbols-outlined text-[17px]">open_in_new</span>
+        </a>
+        <a
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 backdrop-blur-md text-on-primary font-label-lg text-label-lg font-semibold border border-white/25 hover:bg-white/25 transition-all"
+          href={`https://wa.me/${phone}?text=${encodeURIComponent(`Assalamu’alaikum Admin PAUD Hidayah, saya berminat mendaftarkan putra/putri saya di PAUD Hidayah ${spmbSettings?.academicYear ? `TA ${spmbSettings.academicYear}` : ''}. Boleh dibantu informasi lebih lanjut? Terima kasih.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>chat</span>
+          <span>Konsultasi WA</span>
+        </a>
+      </>
+    ) : (
+      <>
+        <a className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold shadow-lg hover:brightness-105 active:scale-95 transition-all" href={`https://wa.me/${phone}?text=${encodeURIComponent("Assalamu’alaikum Admin PAUD Hidayah, saya berminat mendaftarkan putra/putri saya di PAUD Hidayah. Boleh dibantu informasi syarat pendaftaran dan formulir PPDB saat ini? Terima kasih.")}`} target="_blank" rel="noopener noreferrer">
+          <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>chat</span>
+          <span>Konsultasi Pendaftaran</span>
+        </a>
+        <a className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-[#FCD116]/15 backdrop-blur-md text-on-primary font-label-lg text-label-lg font-semibold hover:bg-[#FCD116]/25 transition-all" href={`https://wa.me/${phone}?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20PAUD%20Hidayah.%20Boleh%20minta%20dikirimkan%20file%20Brosur%20dan%20Rincian%20Biaya%20terbaru%3F`} target="_blank" rel="noopener noreferrer">
+          <span className="material-symbols-outlined text-[20px]">download</span>
+          <span>Brosur &amp; Rincian Biaya</span>
+        </a>
+      </>
+    )}
   </div>
-  <div className="space-y-3 pt-3.5 border-t border-white/20 text-on-primary font-body-sm text-[13px]">
-    <div className="flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-secondary-fixed text-[18px]">alarm</span>
+
+  {/* Compact School Visit Info when Poster occupies the right column */}
+  {spmbPosterUrl && (
+    <div className="w-full mt-4 pt-5 border-t border-white/20 grid grid-cols-1 sm:grid-cols-2 gap-4 text-on-primary font-body-sm text-[13px]">
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-secondary-fixed text-[18px]">alarm</span>
+        </div>
+        <div>
+          <p className="text-[11px] text-white/75 font-medium">Jam Kunjungan Sekolah</p>
+          <p className="font-semibold text-white">Senin - Sabtu : 07.00 - 10.00 WIB</p>
+        </div>
       </div>
-      <div>
-        <p className="text-[11px] text-white/75 font-medium">Jam Kunjungan</p>
-        <p className="font-semibold text-white">Senin - Sabtu : 07.00 - 10.00 WIB</p>
+      <div className="flex items-start gap-2.5">
+        <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+          <span className="material-symbols-outlined text-secondary-fixed text-[18px]">location_on</span>
+        </div>
+        <div>
+          <p className="text-[11px] text-white/75 font-medium">Lokasi Sekolah</p>
+          <p className="font-semibold text-white leading-snug">{siteSettings?.address || "Ds. Tayu Wetan, RT.06 RW.01 Kecamatan Tayu, Kabupaten Pati, Jawa Tengah"}</p>
+        </div>
       </div>
     </div>
-    <div className="flex items-start gap-2.5">
-      <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
-        <span className="material-symbols-outlined text-secondary-fixed text-[18px]">location_on</span>
+  )}
+</div>
+
+{/* Right Column: Clickable SPMB Poster (when active) OR School Visit Card */}
+{spmbPosterUrl ? (
+  <div className="lg:col-span-5 flex flex-col items-center">
+    <a
+      href={spmbRegistrationUrl || `https://wa.me/${phone}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative block w-full max-w-[360px] rounded-[26px] bg-white p-2.5 shadow-2xl border-2 border-[#FCD116]/70 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(0,0,0,0.28)]"
+      title="Klik poster untuk mengisi formulir pendaftaran online"
+    >
+      <div className="relative rounded-[18px] overflow-hidden bg-[#FDFCF8]">
+        <img
+          src={spmbPosterUrl}
+          alt={spmbSettings?.posterImage?.alt || "Poster Penerimaan Murid Baru PAUD Hidayah"}
+          className="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+        />
       </div>
-      <div>
-        <p className="text-[11px] text-white/75 font-medium">Lokasi Sekolah</p>
-        <p className="font-semibold text-white leading-snug">{siteSettings?.address || "Ds. Tayu Wetan, RT.06 RW.01 Kecamatan Tayu, Kabupaten Pati, Jawa Tengah"}</p>
+      <div className="mt-2.5 px-3 py-2 rounded-xl bg-[#EAF3EF] text-[#188B48] flex items-center justify-center gap-1.5 text-xs font-bold group-hover:bg-[#188B48] group-hover:text-white transition-colors">
+        <span className="material-symbols-outlined text-[16px]">touch_app</span>
+        <span>Klik Poster untuk Isi Formulir Pendaftaran</span>
+        <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+      </div>
+    </a>
+  </div>
+) : (
+  <div className="lg:col-span-5 bg-gradient-to-br from-[#1fa555] to-[#14753c] shadow-inner border border-white/20 rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-4">
+    <div>
+      <h4 className="font-headline-sm text-headline-sm text-on-primary flex items-center gap-2 mb-2.5">
+        <span className="material-symbols-outlined text-secondary-fixed">pin_drop</span>
+        <span>Kunjungi Sekolah Kami</span>
+      </h4>
+      <p className="font-body-sm text-body-sm text-inverse-on-surface leading-relaxed">
+        Ayah &amp; Bunda dipersilakan berkunjung untuk mengenal lingkungan belajar, fasilitas, serta kegiatan anak secara langsung. Silakan menghubungi sekolah untuk mengatur jadwal kunjungan.
+      </p>
+    </div>
+    <div className="space-y-3 pt-3.5 border-t border-white/20 text-on-primary font-body-sm text-[13px]">
+      <div className="flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-secondary-fixed text-[18px]">alarm</span>
+        </div>
+        <div>
+          <p className="text-[11px] text-white/75 font-medium">Jam Kunjungan</p>
+          <p className="font-semibold text-white">Senin - Sabtu : 07.00 - 10.00 WIB</p>
+        </div>
+      </div>
+      <div className="flex items-start gap-2.5">
+        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+          <span className="material-symbols-outlined text-secondary-fixed text-[18px]">location_on</span>
+        </div>
+        <div>
+          <p className="text-[11px] text-white/75 font-medium">Lokasi Sekolah</p>
+          <p className="font-semibold text-white leading-snug">{siteSettings?.address || "Ds. Tayu Wetan, RT.06 RW.01 Kecamatan Tayu, Kabupaten Pati, Jawa Tengah"}</p>
+        </div>
       </div>
     </div>
   </div>
-</div>
+)}
 </div>
 </div>
 </div>

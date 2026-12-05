@@ -82,7 +82,7 @@ export default async function Footer() {
           <div className="flex items-center gap-6 font-label-sm text-label-sm">
             <span className="hover:text-primary transition-colors cursor-pointer">Kebijakan Privasi</span>
             <span className="hover:text-primary transition-colors cursor-pointer">Panduan Orang Tua</span>
-            <span className="hover:text-primary transition-colors cursor-pointer">Portal SPMB</span>
+            <Link href="/#daftar-ppdb" className="hover:text-primary transition-colors font-semibold">Portal SPMB</Link>
           </div>
         </div>
       </div>

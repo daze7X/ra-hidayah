@@ -291,6 +291,16 @@ export const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // 6. Pengaturan Situs
+      // 6. Pengaturan SPMB / Pendaftaran Murid Baru
+      S.listItem()
+        .title('🎓 Pengaturan SPMB / Pendaftaran')
+        .child(
+          S.document()
+            .schemaType('spmbSettings')
+            .documentId('spmbSettings')
+            .title('Pengaturan SPMB, Poster & Link Pendaftaran')
+        ),
+
+      // 7. Pengaturan Situs
       S.documentTypeListItem('siteSettings').title('Pengaturan Situs'),
     ])

@@ -75,6 +75,19 @@ export const postType = defineType({
       type: 'url',
     }),
     defineField({
+      name: 'registrationUrl',
+      title: 'Tautan Formulir Pendaftaran / CTA Khusus (Opsional)',
+      description: 'Isi jika berita ini adalah pengumuman pendaftaran (SPMB/PPDB) dan membutuhkan tombol daftar langsung menuju Google Form.',
+      type: 'url',
+    }),
+    defineField({
+      name: 'registrationLabel',
+      title: 'Teks Tombol Pendaftaran (Opsional)',
+      description: 'Contoh: Daftar Online Sekarang (Default jika kosong: Daftar Online Sekarang)',
+      type: 'string',
+      hidden: ({ parent }) => !parent?.registrationUrl,
+    }),
+    defineField({
       name: 'galleryImages',
       title: 'Galeri Foto Dokumentasi Kegiatan (Opsional)',
       description: 'Tambahkan foto-foto kegiatan untuk ditampilkan sebagai carousel/galeri dokumentasi di halaman detail berita.',
